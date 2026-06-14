@@ -259,6 +259,7 @@ public partial class DashboardViewModel : ViewModelBase
                 .GetScreenConfiguration(
                     CurrentElevation,
                     _settingsService.DayBrightness,
+                    _settingsService.TwilightBrightness,
                     _settingsService.NightBrightness,
                     ColorIntensities
                 )

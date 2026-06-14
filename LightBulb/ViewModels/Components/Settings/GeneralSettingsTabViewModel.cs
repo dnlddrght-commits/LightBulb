@@ -26,6 +26,16 @@ public class GeneralSettingsTabViewModel(
         }
     }
 
+    public double TwilightBrightness
+    {
+        get => SettingsService.TwilightBrightness;
+        set =>
+            SettingsService.TwilightBrightness = value.Clamp(
+                SettingsService.MinimumBrightness,
+                SettingsService.MaximumBrightness
+            );
+    }
+
     public double NightBrightness
     {
         get => SettingsService.NightBrightness;

@@ -156,6 +156,8 @@ public partial class LocalizationManager
     public string NightTemperatureTooltip => Get();
     public string DayBrightnessLabel => Get();
     public string DayBrightnessTooltip => Get();
+    public string TwilightBrightnessLabel => Get();
+    public string TwilightBrightnessTooltip => Get();
     public string NightBrightnessLabel => Get();
     public string NightBrightnessTooltip => Get();
     public string TransitionDurationLabel => Get();

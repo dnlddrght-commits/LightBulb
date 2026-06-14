@@ -89,6 +89,9 @@ public partial class LocalizationManager
                 Note that this brightness setting applies to the color gamma, not to the actual brightness of the monitor.
                 If your computer is already capable of auto-adjusting screen brightness based on lighting conditions (common for laptops), then it's recommended to disable LightBulb's brightness control by keeping both brightness settings at 100%.
                 """,
+            [nameof(TwilightBrightnessLabel)] = "Twilight brightness:",
+            [nameof(TwilightBrightnessTooltip)] =
+                "Brightness through dusk/dawn. The curve eases from day brightness at the horizon, through this level mid-twilight, down to night brightness as the sun reaches -18 deg.",
             [nameof(NightBrightnessLabel)] = "Night-time brightness:",
             [nameof(NightBrightnessTooltip)] = """
                 Brightness during the night

@@ -251,13 +251,14 @@ public static class SunRhythm
 
     // ----- Screen output -----
 
-    // Assemble the screen tint. Color follows the active natural source; brightness is rescaled
-    // into the readable [nightBrightness, dayBrightness] band (a monitor can't go dark like a
-    // bulb). Each phase's intensity (0..1) independently desaturates its color toward neutral so
-    // daytime, dusk, and night can be tuned for readability separately.
+    // Assemble the screen tint. Color follows the active natural source; brightness eases through
+    // day -> twilight -> night so each phase has its own readable level (a monitor can't go dark
+    // like a bulb). Each phase's intensity (0..1) independently desaturates its color toward
+    // neutral so daytime, dusk, and night can be tuned for readability separately.
     public static ColorConfiguration GetScreenConfiguration(
         double sunElevation,
         double dayBrightness,
+        double twilightBrightness,
         double nightBrightness,
         ColorIntensities intensities
     )
@@ -292,7 +293,12 @@ public static class SunRhythm
             y = ty + (my - ty) * blend;
         }
 
-        var brightness = nightBrightness + (dayBrightness - nightBrightness) * dimFactor;
+        // Brightness curve through three anchors: day at the horizon (dimFactor 1), twilight at
+        // mid-dusk (dimFactor 0.5), and night at the threshold (dimFactor 0).
+        var brightness =
+            dimFactor >= 0.5
+                ? twilightBrightness + (dayBrightness - twilightBrightness) * ((dimFactor - 0.5) / 0.5)
+                : nightBrightness + (twilightBrightness - nightBrightness) * (dimFactor / 0.5);
 
         return new ColorConfiguration(GetTemperature(sunElevation), brightness)
         {

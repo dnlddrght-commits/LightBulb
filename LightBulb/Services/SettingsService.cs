@@ -55,6 +55,11 @@ public partial class SettingsService()
     [ObservableProperty]
     public partial double DayBrightness { get; set; } = 1;
 
+    // Screen brightness through the middle of twilight (0..1); the curve eases day -> twilight
+    // -> night across dusk/dawn.
+    [ObservableProperty]
+    public partial double TwilightBrightness { get; set; } = 0.8;
+
     // Screen brightness at deep night (0..1). A monitor stays readable at night, so the
     // curve eases down to this floor instead of going dark like the Hue bulb does.
     [ObservableProperty]

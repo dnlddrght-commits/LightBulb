@@ -40,6 +40,37 @@
                 Value="{Binding DayBrightness}" />
         </StackPanel>
 
+        <!--  Twilight brightness  -->
+        <StackPanel Orientation="Vertical" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+                <ToolTip.Tip>
+                    <TextBlock
+                        MaxWidth="350"
+                        Text="{Binding LocalizationManager.TwilightBrightnessTooltip}"
+                        TextWrapping="Wrap" />
+                </ToolTip.Tip>
+                <TextBlock
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Text="{Binding LocalizationManager.TwilightBrightnessLabel}"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBox
+                    Grid.Column="1"
+                    MinWidth="24"
+                    VerticalAlignment="Center"
+                    Text="{Binding TwilightBrightness, Converter={x:Static converters:FractionToPercentageStringConverter.Instance}, UpdateSourceTrigger=LostFocus}"
+                    Theme="{DynamicResource CompactTextBox}" />
+            </Grid>
+            <Slider
+                IsSnapToTickEnabled="True"
+                LargeChange="0.1"
+                Maximum="1"
+                Minimum="0.1"
+                SmallChange="0.01"
+                TickFrequency="0.01"
+                Value="{Binding TwilightBrightness}" />
+        </StackPanel>
+
         <!--  Night brightness  -->
         <StackPanel Orientation="Vertical" Spacing="12">
             <Grid ColumnDefinitions="*,Auto">

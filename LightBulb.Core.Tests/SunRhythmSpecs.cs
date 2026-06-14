@@ -76,7 +76,7 @@ public class SunRhythmSpecs
     {
         // dayBrightness=1, nightBrightness=0.6: full whenever the sun is up.
         SunRhythm
-            .GetScreenConfiguration(elevation, 1.0, 0.6, Half)
+            .GetScreenConfiguration(elevation, 1.0, 0.8, 0.6, Half)
             .Brightness.Should()
             .BeApproximately(1.0, 1e-9);
     }
@@ -85,11 +85,11 @@ public class SunRhythmSpecs
     public void Screen_brightness_bottoms_out_at_the_night_floor()
     {
         SunRhythm
-            .GetScreenConfiguration(-18, 1.0, 0.6, Half)
+            .GetScreenConfiguration(-18, 1.0, 0.8, 0.6, Half)
             .Brightness.Should()
             .BeApproximately(0.6, 1e-9);
         SunRhythm
-            .GetScreenConfiguration(-30, 1.0, 0.6, Half)
+            .GetScreenConfiguration(-30, 1.0, 0.8, 0.6, Half)
             .Brightness.Should()
             .BeApproximately(0.6, 1e-9);
     }
@@ -97,7 +97,7 @@ public class SunRhythmSpecs
     [Fact]
     public void Screen_brightness_decreases_monotonically_through_twilight()
     {
-        double Bri(double elev) => SunRhythm.GetScreenConfiguration(elev, 1.0, 0.6, Half).Brightness;
+        double Bri(double elev) => SunRhythm.GetScreenConfiguration(elev, 1.0, 0.8, 0.6, Half).Brightness;
 
         Bri(0).Should().BeGreaterThan(Bri(-3));
         Bri(-3).Should().BeGreaterThan(Bri(-9));
@@ -133,20 +133,20 @@ public class SunRhythmSpecs
     [Fact]
     public void Screen_configuration_carries_chromaticity_at_all_times()
     {
-        SunRhythm.GetScreenConfiguration(45, 1.0, 0.6, Half).HasChromaticity.Should().BeTrue();
-        SunRhythm.GetScreenConfiguration(-6, 1.0, 0.6, Half).HasChromaticity.Should().BeTrue();
-        SunRhythm.GetScreenConfiguration(-30, 1.0, 0.6, Half).HasChromaticity.Should().BeTrue();
+        SunRhythm.GetScreenConfiguration(45, 1.0, 0.8, 0.6, Half).HasChromaticity.Should().BeTrue();
+        SunRhythm.GetScreenConfiguration(-6, 1.0, 0.8, 0.6, Half).HasChromaticity.Should().BeTrue();
+        SunRhythm.GetScreenConfiguration(-30, 1.0, 0.8, 0.6, Half).HasChromaticity.Should().BeTrue();
     }
 
     [Fact]
     public void Night_tint_is_warm_and_desaturates_toward_neutral()
     {
         // Full moonlight intensity -> the moonlight amber; zero -> neutral white point.
-        var warm = SunRhythm.GetScreenConfiguration(-30, 1.0, 0.6, new ColorIntensities(1, 1, 1.0));
+        var warm = SunRhythm.GetScreenConfiguration(-30, 1.0, 0.8, 0.6, new ColorIntensities(1, 1, 1.0));
         warm.ChromaticityX.Should().BeApproximately(0.502, 1e-6);
         warm.ChromaticityY.Should().BeApproximately(0.412, 1e-6);
 
-        var neutral = SunRhythm.GetScreenConfiguration(-30, 1.0, 0.6, new ColorIntensities(1, 1, 0.0));
+        var neutral = SunRhythm.GetScreenConfiguration(-30, 1.0, 0.8, 0.6, new ColorIntensities(1, 1, 0.0));
         neutral.ChromaticityX.Should().BeApproximately(0.3127, 1e-6);
         neutral.ChromaticityY.Should().BeApproximately(0.3290, 1e-6);
     }
@@ -157,17 +157,17 @@ public class SunRhythmSpecs
         var intensities = new ColorIntensities(1, 1, 1);
 
         // Continuous at the threshold: night begins exactly where twilight ended (no jump).
-        var atThreshold = SunRhythm.GetScreenConfiguration(-18, 1.0, 0.6, intensities);
+        var atThreshold = SunRhythm.GetScreenConfiguration(-18, 1.0, 0.8, 0.6, intensities);
         var twilightEnd = SunRhythm.GetTwilightXy(-18, 1);
         atThreshold.ChromaticityX.Should().BeApproximately(twilightEnd.X, 1e-6);
         atThreshold.ChromaticityY.Should().BeApproximately(twilightEnd.Y, 1e-6);
 
         // Mid blend-band sits between the twilight end and the moonlight amber.
-        var mid = SunRhythm.GetScreenConfiguration(-20.5, 1.0, 0.6, intensities);
+        var mid = SunRhythm.GetScreenConfiguration(-20.5, 1.0, 0.8, 0.6, intensities);
         mid.ChromaticityX!.Value.Should().BeInRange(twilightEnd.X, 0.502);
 
         // Well past the band it has fully reached the moonlight amber.
-        var deepNight = SunRhythm.GetScreenConfiguration(-40, 1.0, 0.6, intensities);
+        var deepNight = SunRhythm.GetScreenConfiguration(-40, 1.0, 0.8, 0.6, intensities);
         deepNight.ChromaticityX.Should().BeApproximately(0.502, 1e-6);
         deepNight.ChromaticityY.Should().BeApproximately(0.412, 1e-6);
     }
