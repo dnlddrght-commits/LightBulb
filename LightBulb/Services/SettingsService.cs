@@ -51,35 +51,32 @@ public partial class SettingsService()
 
     public double MaximumBrightness => 1;
 
+    // Screen brightness while the sun is up (0..1).
     [ObservableProperty]
-    public partial ColorConfiguration DayConfiguration { get; set; } = new(6600, 1);
+    public partial double DayBrightness { get; set; } = 1;
+
+    // Screen brightness at deep night (0..1). A monitor stays readable at night, so the
+    // curve eases down to this floor instead of going dark like the Hue bulb does.
+    [ObservableProperty]
+    public partial double NightBrightness { get; set; } = 0.6;
+
+    // How vivid each phase's sky color is on screen (0 = neutral white, 1 = full color).
+    // Daytime is near-white already, so it defaults to full; dusk and night default lower
+    // so they stay readable.
+    [ObservableProperty]
+    public partial double DaylightIntensity { get; set; } = 1;
 
     [ObservableProperty]
-    public partial ColorConfiguration NightConfiguration { get; set; } = new(3900, 0.85);
+    public partial double TwilightIntensity { get; set; } = 0.5;
 
     [ObservableProperty]
-    public partial TimeSpan ConfigurationTransitionDuration { get; set; } =
-        TimeSpan.FromMinutes(40);
-
-    [ObservableProperty]
-    public partial double ConfigurationTransitionOffset { get; set; }
+    public partial double MoonlightIntensity { get; set; } = 0.5;
 
     [ObservableProperty]
     public partial TimeSpan ConfigurationSmoothingMaxDuration { get; set; } =
         TimeSpan.FromSeconds(5);
 
-    // Location
-
-    [ObservableProperty]
-    public partial bool IsManualSunriseSunsetEnabled { get; set; } = true;
-
-    [ObservableProperty]
-    [JsonPropertyName("ManualSunriseTime")]
-    public partial TimeOnly ManualSunrise { get; set; } = new(07, 20);
-
-    [ObservableProperty]
-    [JsonPropertyName("ManualSunsetTime")]
-    public partial TimeOnly ManualSunset { get; set; } = new(16, 30);
+    // Location (required: the sun/moon model is driven by real coordinates)
 
     [ObservableProperty]
     public partial GeoLocation? Location { get; set; }
@@ -98,9 +95,6 @@ public partial class SettingsService()
 
     [ObservableProperty]
     public partial bool IsAutoUpdateEnabled { get; set; } = true;
-
-    [ObservableProperty]
-    public partial bool IsDefaultToDayConfigurationEnabled { get; set; }
 
     [ObservableProperty]
     public partial bool IsConfigurationSmoothingEnabled { get; set; } = true;
@@ -127,12 +121,6 @@ public partial class SettingsService()
     [ObservableProperty]
     [JsonPropertyName("FocusWindowHotKey")]
     public partial HotKey ToggleWindowHotKey { get; set; }
-
-    [ObservableProperty]
-    public partial HotKey IncreaseTemperatureOffsetHotKey { get; set; }
-
-    [ObservableProperty]
-    public partial HotKey DecreaseTemperatureOffsetHotKey { get; set; }
 
     [ObservableProperty]
     public partial HotKey IncreaseBrightnessOffsetHotKey { get; set; }

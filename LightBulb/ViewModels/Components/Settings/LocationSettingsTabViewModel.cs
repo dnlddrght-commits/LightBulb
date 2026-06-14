@@ -33,24 +33,6 @@ public partial class LocationSettingsTabViewModel : SettingsTabViewModelBase
     [NotifyCanExecuteChangedFor(nameof(ResolveLocationCommand))]
     public partial bool IsBusy { get; set; }
 
-    public bool IsManualSunriseSunsetEnabled
-    {
-        get => SettingsService.IsManualSunriseSunsetEnabled;
-        set => SettingsService.IsManualSunriseSunsetEnabled = value;
-    }
-
-    public TimeOnly ManualSunrise
-    {
-        get => SettingsService.ManualSunrise;
-        set => SettingsService.ManualSunrise = value;
-    }
-
-    public TimeOnly ManualSunset
-    {
-        get => SettingsService.ManualSunset;
-        set => SettingsService.ManualSunset = value;
-    }
-
     [ObservableProperty]
     public partial bool IsLocationError { get; set; }
 

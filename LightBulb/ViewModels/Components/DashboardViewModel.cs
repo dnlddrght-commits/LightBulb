@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -64,14 +65,14 @@ public partial class DashboardViewModel : ViewModelBase
                     }
                 }
             ),
-            // Refresh transition tooltips when the language changes
+            // Refresh tray/labels when the language changes
             localizationManager.WatchProperty(
                 o => o.Language,
                 _ =>
                 {
-                    OnPropertyChanged(nameof(SunsetTransitionTooltip));
-                    OnPropertyChanged(nameof(SunriseTransitionTooltip));
                     OnPropertyChanged(nameof(StatusText));
+                    OnPropertyChanged(nameof(Sunlight));
+                    OnPropertyChanged(nameof(Moonlight));
                 }
             ),
             // Re-register hotkeys when they get updated
@@ -79,8 +80,6 @@ public partial class DashboardViewModel : ViewModelBase
                 [
                     o => o.ToggleHotKey,
                     o => o.ToggleWindowHotKey,
-                    o => o.IncreaseTemperatureOffsetHotKey,
-                    o => o.DecreaseTemperatureOffsetHotKey,
                     o => o.IncreaseBrightnessOffsetHotKey,
                     o => o.DecreaseBrightnessOffsetHotKey,
                     o => o.ResetConfigurationOffsetHotKey,
@@ -123,30 +122,17 @@ public partial class DashboardViewModel : ViewModelBase
     public bool IsActive => IsEnabled && !IsPaused || IsCyclePreviewEnabled;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SolarTimes))]
-    [NotifyPropertyChangedFor(nameof(SunriseStart))]
-    [NotifyPropertyChangedFor(nameof(SunriseEnd))]
-    [NotifyPropertyChangedFor(nameof(SunsetStart))]
-    [NotifyPropertyChangedFor(nameof(SunsetEnd))]
-    [NotifyPropertyChangedFor(nameof(SunriseTransitionTooltip))]
-    [NotifyPropertyChangedFor(nameof(SunsetTransitionTooltip))]
     [NotifyPropertyChangedFor(nameof(TargetConfiguration))]
     [NotifyPropertyChangedFor(nameof(CycleState))]
+    [NotifyPropertyChangedFor(nameof(Sunlight))]
+    [NotifyPropertyChangedFor(nameof(Moonlight))]
+    [NotifyPropertyChangedFor(nameof(Sky))]
+    [NotifyPropertyChangedFor(nameof(Times))]
     public partial DateTimeOffset Instant { get; set; } = DateTimeOffset.Now;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOffsetEnabled))]
     [NotifyPropertyChangedFor(nameof(TargetConfiguration))]
-    [NotifyPropertyChangedFor(nameof(AdjustedDayConfiguration))]
-    [NotifyPropertyChangedFor(nameof(AdjustedNightConfiguration))]
-    [NotifyPropertyChangedFor(nameof(CycleState))]
-    public partial double TemperatureOffset { get; set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOffsetEnabled))]
-    [NotifyPropertyChangedFor(nameof(TargetConfiguration))]
-    [NotifyPropertyChangedFor(nameof(AdjustedDayConfiguration))]
-    [NotifyPropertyChangedFor(nameof(AdjustedNightConfiguration))]
     [NotifyPropertyChangedFor(nameof(CycleState))]
     public partial double BrightnessOffset { get; set; }
 
@@ -155,81 +141,135 @@ public partial class DashboardViewModel : ViewModelBase
     public partial ColorConfiguration CurrentConfiguration { get; set; } =
         ColorConfiguration.Default;
 
+    // Sunrise/sunset times, kept only for the "disable until sunrise" convenience command.
     public SolarTimes SolarTimes =>
-        _settingsService is { IsManualSunriseSunsetEnabled: false, Location: { } location }
+        _settingsService.Location is { } location
             ? SolarTimes.Calculate(location, Instant)
-            : new SolarTimes(_settingsService.ManualSunrise, _settingsService.ManualSunset);
+            : new SolarTimes(new TimeOnly(07, 00), new TimeOnly(19, 00));
 
-    public TimeOnly SunriseStart =>
-        Cycle.GetSunriseStart(
-            SolarTimes.Sunrise,
-            _settingsService.ConfigurationTransitionDuration,
-            _settingsService.ConfigurationTransitionOffset
+    public bool HasLocation => _settingsService.Location is not null;
+
+    // Sunrise/sunset and the twilight (dawn/dusk) bounds, formatted for display.
+    public DayTimes Times
+    {
+        get
+        {
+            if (_settingsService.Location is not { } location)
+                return new DayTimes("—", "—", "—", "—");
+
+            var solar = SolarTimes.Calculate(location, Instant);
+            var twilight = SolarTimes.CalculateTwilight(location, Instant);
+
+            static string Format(TimeOnly time) => time.ToString("t", CultureInfo.CurrentCulture);
+
+            return new DayTimes(
+                Format(twilight.Sunrise),
+                Format(solar.Sunrise),
+                Format(solar.Sunset),
+                Format(twilight.Sunset)
+            );
+        }
+    }
+
+    public double CurrentElevation =>
+        _settingsService.Location is { } location
+            ? SolarPosition.GetElevation(location, Instant)
+            : 0;
+
+    public bool IsOffsetEnabled => Math.Abs(BrightnessOffset) >= 0.01;
+
+    // Live readout of the two natural light sources, shown as bars on the dashboard.
+    public LightBar Sunlight => BuildBar(LocalizationManager.SunlightLabel, GetSunlightReading());
+
+    public LightBar Moonlight =>
+        BuildBar(LocalizationManager.MoonlightLabel, GetMoonlightReading());
+
+    // ----- Sky diagram (sun + moon position at the current location) -----
+    // Top-down compass plot: zenith at the center, horizon at the rim, azimuth around.
+    // Canvas geometry below must match DashboardView.axaml's sky canvas.
+
+    private const double SkyCenterX = 75;
+    private const double SkyCenterY = 75;
+    private const double SkyHorizonRadius = 58;
+    private const double SkyMarkerRadius = 8;
+
+    private static readonly IBrush SunBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0xC9, 0x3C));
+    private static readonly IBrush MoonBrush = new SolidColorBrush(Color.FromRgb(0xE6, 0xEA, 0xF5));
+
+    public SkyDiagram Sky
+    {
+        get
+        {
+            if (_settingsService.Location is not { } location)
+            {
+                // No location set: park both markers at the horizon, dimmed, with no value.
+                var (hx, hy) = MarkerPosition(0, 0);
+                return new SkyDiagram(hx, hy, SunBrush, 0.35, "—", hx, hy, MoonBrush, 0.35, "—");
+            }
+
+            var (sunElevation, sunAzimuth) = SolarPosition.GetHorizontal(location, Instant);
+            var (sunLeft, sunTop) = MarkerPosition(sunElevation, sunAzimuth);
+
+            var (moonAltitude, moonAzimuth) = MoonPosition.GetHorizontal(location, Instant);
+            var (moonLeft, moonTop) = MarkerPosition(moonAltitude, moonAzimuth);
+
+            return new SkyDiagram(
+                sunLeft,
+                sunTop,
+                SunBrush,
+                sunElevation >= 0 ? 1.0 : 0.5,
+                $"{sunElevation:F1}°",
+                moonLeft,
+                moonTop,
+                MoonBrush,
+                moonAltitude > 0 ? 1.0 : 0.5,
+                $"{moonAltitude:F1}°"
+            );
+        }
+    }
+
+    // Top-left pixel position of a marker on the compass plot, from its elevation and azimuth.
+    // North is up, east right, south down, west left; the center is the zenith and the rim is
+    // the horizon (radius grows as elevation drops). Below-horizon bodies sit just outside the
+    // rim (radius clamped so they stay on the canvas).
+    private static (double Left, double Top) MarkerPosition(
+        double elevationDegrees,
+        double azimuthSouthDegrees
+    )
+    {
+        // Azimuth measured clockwise from north (north = 0, east = 90, ...).
+        var azimuthFromNorth = (azimuthSouthDegrees + 180) * Math.PI / 180;
+        var radius = SkyHorizonRadius * Math.Clamp((90 - elevationDegrees) / 90, 0, 1.13);
+        return (
+            SkyCenterX + radius * Math.Sin(azimuthFromNorth) - SkyMarkerRadius,
+            SkyCenterY - radius * Math.Cos(azimuthFromNorth) - SkyMarkerRadius
         );
+    }
 
-    public TimeOnly SunriseEnd =>
-        Cycle.GetSunriseEnd(
-            SolarTimes.Sunrise,
-            _settingsService.ConfigurationTransitionDuration,
-            _settingsService.ConfigurationTransitionOffset
+    private ColorIntensities ColorIntensities =>
+        new(
+            _settingsService.DaylightIntensity,
+            _settingsService.TwilightIntensity,
+            _settingsService.MoonlightIntensity
         );
-
-    public TimeOnly SunsetStart =>
-        Cycle.GetSunsetStart(
-            SolarTimes.Sunset,
-            _settingsService.ConfigurationTransitionDuration,
-            _settingsService.ConfigurationTransitionOffset
-        );
-
-    public TimeOnly SunsetEnd =>
-        Cycle.GetSunsetEnd(
-            SolarTimes.Sunset,
-            _settingsService.ConfigurationTransitionDuration,
-            _settingsService.ConfigurationTransitionOffset
-        );
-
-    public string SunsetTransitionTooltip =>
-        string.Format(
-            LocalizationManager.SunsetTransitionTooltip,
-            SunsetStart.ToString(CultureInfo.CurrentCulture),
-            SunsetEnd.ToString(CultureInfo.CurrentCulture)
-        );
-
-    public string SunriseTransitionTooltip =>
-        string.Format(
-            LocalizationManager.SunriseTransitionTooltip,
-            SunriseStart.ToString(CultureInfo.CurrentCulture),
-            SunriseEnd.ToString(CultureInfo.CurrentCulture)
-        );
-
-    public bool IsOffsetEnabled => Math.Abs(TemperatureOffset) + Math.Abs(BrightnessOffset) >= 0.01;
 
     public ColorConfiguration TargetConfiguration =>
-        IsActive
-            ? Cycle
-                .InterpolateConfiguration(
-                    SolarTimes,
-                    _settingsService.DayConfiguration,
-                    _settingsService.NightConfiguration,
-                    _settingsService.ConfigurationTransitionDuration,
-                    _settingsService.ConfigurationTransitionOffset,
-                    Instant
+        IsActive && _settingsService.Location is not null
+            ? SunRhythm
+                .GetScreenConfiguration(
+                    CurrentElevation,
+                    _settingsService.DayBrightness,
+                    _settingsService.NightBrightness,
+                    ColorIntensities
                 )
-                .WithOffset(TemperatureOffset, BrightnessOffset)
+                .WithOffset(0, BrightnessOffset)
                 .Clamp(
                     _settingsService.MinimumTemperature,
                     _settingsService.MaximumTemperature,
                     _settingsService.MinimumBrightness,
                     _settingsService.MaximumBrightness
                 )
-        : _settingsService.IsDefaultToDayConfigurationEnabled ? _settingsService.DayConfiguration
-        : ColorConfiguration.Default;
-
-    public ColorConfiguration AdjustedDayConfiguration =>
-        _settingsService.DayConfiguration.WithOffset(TemperatureOffset, BrightnessOffset);
-
-    public ColorConfiguration AdjustedNightConfiguration =>
-        _settingsService.NightConfiguration.WithOffset(TemperatureOffset, BrightnessOffset);
+            : ColorConfiguration.Default;
 
     public CycleState CycleState =>
         this switch
@@ -237,10 +277,62 @@ public partial class DashboardViewModel : ViewModelBase
             _ when CurrentConfiguration != TargetConfiguration => CycleState.Transition,
             _ when !IsEnabled => CycleState.Disabled,
             _ when IsPaused => CycleState.Paused,
-            _ when CurrentConfiguration == AdjustedDayConfiguration => CycleState.Day,
-            _ when CurrentConfiguration == AdjustedNightConfiguration => CycleState.Night,
-            _ => CycleState.Transition,
+            _ when CurrentElevation >= 0 => CycleState.Day,
+            _ when CurrentElevation > SunRhythm.NightThreshold => CycleState.Transition,
+            _ => CycleState.Night,
         };
+
+    private LightReading? GetSunlightReading() =>
+        _settingsService.Location is { } location
+            ? SunRhythm.GetSunlight(location, Instant, ColorIntensities)
+            : null;
+
+    private LightReading? GetMoonlightReading() =>
+        _settingsService.Location is { } location
+            ? SunRhythm.GetMoonlight(location, Instant, ColorIntensities)
+            : null;
+
+    // Longest the red/green/blue mix bars get (pixels) when a channel is fully on.
+    private const double ChannelBarMaxWidth = 110;
+
+    private LightBar BuildBar(string label, LightReading? reading)
+    {
+        if (reading is null)
+            return new LightBar(label, Brushes.Transparent, 0, 0, 0, "—", "—", false, false);
+
+        var (r, g, b) = CieColor.XyToRgb(reading.X, reading.Y);
+        var background = new SolidColorBrush(
+            Color.FromRgb((byte)(r * 255), (byte)(g * 255), (byte)(b * 255))
+        );
+
+        var brightness = (reading.HueBrightness / 254.0).ToString("P0", CultureInfo.CurrentCulture);
+
+        var active =
+            _settingsService.Location is { } location
+            && SunRhythm.GetActiveSource(location, Instant) switch
+            {
+                LightSource.Sun => reading.Source == LightSource.Sun,
+                LightSource.Moon or LightSource.Nightlight => reading.Source == LightSource.Moon,
+                _ => false,
+            };
+
+        return new LightBar(
+            label,
+            background,
+            r * ChannelBarMaxWidth,
+            g * ChannelBarMaxWidth,
+            b * ChannelBarMaxWidth,
+            brightness,
+            FormatLux(reading.Lux),
+            reading.IsUp,
+            active
+        );
+    }
+
+    private static string FormatLux(double lux) =>
+        lux >= 1000 ? $"{lux:N0} lux"
+        : lux >= 1 ? $"{lux:N1} lux"
+        : $"{lux:N3} lux";
 
     public string StatusText =>
         Program.Name
@@ -270,34 +362,6 @@ public partial class DashboardViewModel : ViewModelBase
             _hotKeyService.RegisterHotKey(
                 _settingsService.ToggleWindowHotKey,
                 () => App.Current?.ToggleMainWindow()
-            );
-        }
-
-        if (_settingsService.IncreaseTemperatureOffsetHotKey != HotKey.None)
-        {
-            _hotKeyService.RegisterHotKey(
-                _settingsService.IncreaseTemperatureOffsetHotKey,
-                () =>
-                {
-                    TemperatureOffset += Math.Min(
-                        100,
-                        _settingsService.MaximumTemperature - TargetConfiguration.Temperature
-                    );
-                }
-            );
-        }
-
-        if (_settingsService.DecreaseTemperatureOffsetHotKey != HotKey.None)
-        {
-            _hotKeyService.RegisterHotKey(
-                _settingsService.DecreaseTemperatureOffsetHotKey,
-                () =>
-                {
-                    TemperatureOffset += Math.Max(
-                        -100,
-                        _settingsService.MinimumTemperature - TargetConfiguration.Temperature
-                    );
-                }
             );
         }
 
@@ -468,11 +532,7 @@ public partial class DashboardViewModel : ViewModelBase
     private void Toggle() => IsEnabled = !IsEnabled;
 
     [RelayCommand]
-    private void ResetConfigurationOffset()
-    {
-        TemperatureOffset = 0;
-        BrightnessOffset = 0;
-    }
+    private void ResetConfigurationOffset() => BrightnessOffset = 0;
 
     protected override void Dispose(bool disposing)
     {

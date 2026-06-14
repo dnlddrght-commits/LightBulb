@@ -37,34 +37,6 @@
                 HotKey="{Binding ToggleWindowHotKey}" />
         </Grid>
 
-        <!--  Increase temperature offset hotkey  -->
-        <Grid ColumnDefinitions="*,Auto">
-            <TextBlock
-                Grid.Column="0"
-                VerticalAlignment="Center"
-                Text="{Binding LocalizationManager.IncreaseTemperatureOffsetLabel}"
-                TextTrimming="CharacterEllipsis"
-                ToolTip.Tip="{Binding LocalizationManager.IncreaseTemperatureOffsetTooltip}" />
-            <controls:HotKeyTextBox
-                Grid.Column="1"
-                Width="120"
-                HotKey="{Binding IncreaseTemperatureOffsetHotKey}" />
-        </Grid>
-
-        <!--  Decrease temperature offset hotkey  -->
-        <Grid ColumnDefinitions="*,Auto">
-            <TextBlock
-                Grid.Column="0"
-                VerticalAlignment="Center"
-                Text="{Binding LocalizationManager.DecreaseTemperatureOffsetLabel}"
-                TextTrimming="CharacterEllipsis"
-                ToolTip.Tip="{Binding LocalizationManager.DecreaseTemperatureOffsetTooltip}" />
-            <controls:HotKeyTextBox
-                Grid.Column="1"
-                Width="120"
-                HotKey="{Binding DecreaseTemperatureOffsetHotKey}" />
-        </Grid>
-
         <!--  Increase brightness offset hotkey  -->
         <Grid ColumnDefinitions="*,Auto">
             <TextBlock

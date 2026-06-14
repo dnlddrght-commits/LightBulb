@@ -86,4 +86,13 @@ public readonly record struct SolarTimes(TimeOnly Sunrise, TimeOnly Sunset)
             CalculateSolarTime(location, instant, 90.83, true),
             CalculateSolarTime(location, instant, 90.83, false)
         );
+
+    // Astronomical twilight bounds (sun at 18 deg below the horizon): "Sunrise" is dawn
+    // (twilight begins in the morning) and "Sunset" is dusk (twilight ends in the evening).
+    // This is the day/night boundary the sun-rhythm model uses.
+    public static SolarTimes CalculateTwilight(GeoLocation location, DateTimeOffset instant) =>
+        new(
+            CalculateSolarTime(location, instant, 108, true),
+            CalculateSolarTime(location, instant, 108, false)
+        );
 }

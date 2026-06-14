@@ -9,56 +9,6 @@
         Margin="16"
         Orientation="Vertical"
         Spacing="24">
-        <!--  Day temperature  -->
-        <StackPanel Orientation="Vertical" Spacing="12">
-            <Grid ColumnDefinitions="*,Auto" ToolTip.Tip="{Binding LocalizationManager.DayTemperatureTooltip}">
-                <TextBlock
-                    Grid.Column="0"
-                    VerticalAlignment="Center"
-                    Text="{Binding LocalizationManager.DayTemperatureLabel}"
-                    TextTrimming="CharacterEllipsis" />
-                <TextBox
-                    Grid.Column="1"
-                    MinWidth="24"
-                    VerticalAlignment="Center"
-                    Text="{Binding DayTemperature, Converter={x:Static converters:DoubleToStringConverter.Instance}, UpdateSourceTrigger=LostFocus}"
-                    Theme="{DynamicResource CompactTextBox}" />
-            </Grid>
-            <Slider
-                IsSnapToTickEnabled="True"
-                LargeChange="500"
-                Maximum="{Binding RecommendedMaximumDayTemperature}"
-                Minimum="{Binding RecommendedMinimumDayTemperature}"
-                SmallChange="100"
-                TickFrequency="20"
-                Value="{Binding DayTemperature}" />
-        </StackPanel>
-
-        <!--  Night temperature  -->
-        <StackPanel Orientation="Vertical" Spacing="12">
-            <Grid ColumnDefinitions="*,Auto" ToolTip.Tip="{Binding LocalizationManager.NightTemperatureTooltip}">
-                <TextBlock
-                    Grid.Column="0"
-                    VerticalAlignment="Center"
-                    Text="{Binding LocalizationManager.NightTemperatureLabel}"
-                    TextTrimming="CharacterEllipsis" />
-                <TextBox
-                    Grid.Column="1"
-                    MinWidth="24"
-                    VerticalAlignment="Center"
-                    Text="{Binding NightTemperature, Converter={x:Static converters:DoubleToStringConverter.Instance}, UpdateSourceTrigger=LostFocus}"
-                    Theme="{DynamicResource CompactTextBox}" />
-            </Grid>
-            <Slider
-                IsSnapToTickEnabled="True"
-                LargeChange="500"
-                Maximum="{Binding RecommendedMaximumNightTemperature}"
-                Minimum="{Binding RecommendedMinimumNightTemperature}"
-                SmallChange="100"
-                TickFrequency="20"
-                Value="{Binding NightTemperature}" />
-        </StackPanel>
-
         <!--  Day brightness  -->
         <StackPanel Orientation="Vertical" Spacing="12">
             <Grid ColumnDefinitions="*,Auto">
@@ -121,50 +71,97 @@
                 Value="{Binding NightBrightness}" />
         </StackPanel>
 
-        <!--  Configuration transition duration  -->
+        <!--  Daylight color intensity  -->
         <StackPanel Orientation="Vertical" Spacing="12">
-            <Grid ColumnDefinitions="*,Auto" ToolTip.Tip="{Binding LocalizationManager.TransitionDurationTooltip}">
+            <Grid ColumnDefinitions="*,Auto">
+                <ToolTip.Tip>
+                    <TextBlock
+                        MaxWidth="350"
+                        Text="{Binding LocalizationManager.DaylightIntensityTooltip}"
+                        TextWrapping="Wrap" />
+                </ToolTip.Tip>
                 <TextBlock
                     Grid.Column="0"
                     VerticalAlignment="Center"
-                    Text="{Binding LocalizationManager.TransitionDurationLabel}"
-                    TextTrimming="CharacterEllipsis" />
-                <TextBox
-                    Grid.Column="1"
-                    MinWidth="48"
-                    VerticalAlignment="Center"
-                    Text="{Binding ConfigurationTransitionDuration, Converter={x:Static converters:TimeSpanToDurationStringConverter.Instance}, UpdateSourceTrigger=LostFocus}"
-                    Theme="{DynamicResource CompactTextBox}" />
-            </Grid>
-            <Slider
-                LargeChange="0.5"
-                Maximum="3"
-                Minimum="0"
-                SmallChange="0.08"
-                Value="{Binding ConfigurationTransitionDuration, Converter={x:Static converters:TimeSpanToHoursDoubleConverter.Instance}}" />
-        </StackPanel>
-
-        <!--  Configuration transition offset  -->
-        <StackPanel Orientation="Vertical" Spacing="12">
-            <Grid ColumnDefinitions="*,Auto" ToolTip.Tip="{Binding LocalizationManager.TransitionOffsetTooltip}">
-                <TextBlock
-                    Grid.Column="0"
-                    VerticalAlignment="Center"
-                    Text="{Binding LocalizationManager.TransitionOffsetLabel}"
+                    Text="{Binding LocalizationManager.DaylightIntensityLabel}"
                     TextTrimming="CharacterEllipsis" />
                 <TextBox
                     Grid.Column="1"
                     MinWidth="24"
                     VerticalAlignment="Center"
-                    Text="{Binding ConfigurationTransitionOffset, Converter={x:Static converters:FractionToPercentageStringConverter.Instance}, UpdateSourceTrigger=LostFocus}"
+                    Text="{Binding DaylightIntensity, Converter={x:Static converters:FractionToPercentageStringConverter.Instance}, UpdateSourceTrigger=LostFocus}"
                     Theme="{DynamicResource CompactTextBox}" />
             </Grid>
             <Slider
-                LargeChange="0.05"
+                IsSnapToTickEnabled="True"
+                LargeChange="0.1"
                 Maximum="1"
                 Minimum="0"
                 SmallChange="0.01"
-                Value="{Binding ConfigurationTransitionOffset}" />
+                TickFrequency="0.01"
+                Value="{Binding DaylightIntensity}" />
+        </StackPanel>
+
+        <!--  Twilight color intensity  -->
+        <StackPanel Orientation="Vertical" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+                <ToolTip.Tip>
+                    <TextBlock
+                        MaxWidth="350"
+                        Text="{Binding LocalizationManager.TwilightIntensityTooltip}"
+                        TextWrapping="Wrap" />
+                </ToolTip.Tip>
+                <TextBlock
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Text="{Binding LocalizationManager.TwilightIntensityLabel}"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBox
+                    Grid.Column="1"
+                    MinWidth="24"
+                    VerticalAlignment="Center"
+                    Text="{Binding TwilightIntensity, Converter={x:Static converters:FractionToPercentageStringConverter.Instance}, UpdateSourceTrigger=LostFocus}"
+                    Theme="{DynamicResource CompactTextBox}" />
+            </Grid>
+            <Slider
+                IsSnapToTickEnabled="True"
+                LargeChange="0.1"
+                Maximum="1"
+                Minimum="0"
+                SmallChange="0.01"
+                TickFrequency="0.01"
+                Value="{Binding TwilightIntensity}" />
+        </StackPanel>
+
+        <!--  Moonlight color intensity  -->
+        <StackPanel Orientation="Vertical" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+                <ToolTip.Tip>
+                    <TextBlock
+                        MaxWidth="350"
+                        Text="{Binding LocalizationManager.MoonlightIntensityTooltip}"
+                        TextWrapping="Wrap" />
+                </ToolTip.Tip>
+                <TextBlock
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Text="{Binding LocalizationManager.MoonlightIntensityLabel}"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBox
+                    Grid.Column="1"
+                    MinWidth="24"
+                    VerticalAlignment="Center"
+                    Text="{Binding MoonlightIntensity, Converter={x:Static converters:FractionToPercentageStringConverter.Instance}, UpdateSourceTrigger=LostFocus}"
+                    Theme="{DynamicResource CompactTextBox}" />
+            </Grid>
+            <Slider
+                IsSnapToTickEnabled="True"
+                LargeChange="0.1"
+                Maximum="1"
+                Minimum="0"
+                SmallChange="0.01"
+                TickFrequency="0.01"
+                Value="{Binding MoonlightIntensity}" />
         </StackPanel>
     </StackPanel>
 </UserControl>

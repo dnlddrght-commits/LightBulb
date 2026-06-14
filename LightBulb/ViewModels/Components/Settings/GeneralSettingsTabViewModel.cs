@@ -1,5 +1,3 @@
-using System;
-using LightBulb.Core;
 using LightBulb.Localization;
 using LightBulb.Services;
 using PowerKit.Extensions;
@@ -13,56 +11,14 @@ public class GeneralSettingsTabViewModel(
 {
     public override string DisplayName => LocalizationManager.GeneralTabName;
 
-    // This value is used for slider bounds, but it's not an actual restriction
-    public double RecommendedMaximumDayTemperature => Math.Max(6600, DayTemperature);
-
-    // This value is used for slider bounds, but it's not an actual restriction
-    public double RecommendedMinimumDayTemperature => Math.Min(2500, DayTemperature);
-
-    public double DayTemperature
-    {
-        get => SettingsService.DayConfiguration.Temperature;
-        set
-        {
-            SettingsService.DayConfiguration = new ColorConfiguration(
-                value.Clamp(SettingsService.MinimumTemperature, SettingsService.MaximumTemperature),
-                DayBrightness
-            );
-
-            if (DayTemperature < NightTemperature)
-                NightTemperature = DayTemperature;
-        }
-    }
-
-    // This value is used for slider bounds, but it's not an actual restriction
-    public double RecommendedMaximumNightTemperature => Math.Max(6600, NightTemperature);
-
-    // This value is used for slider bounds, but it's not an actual restriction
-    public double RecommendedMinimumNightTemperature => Math.Min(2500, NightTemperature);
-
-    public double NightTemperature
-    {
-        get => SettingsService.NightConfiguration.Temperature;
-        set
-        {
-            SettingsService.NightConfiguration = new ColorConfiguration(
-                value.Clamp(SettingsService.MinimumTemperature, SettingsService.MaximumTemperature),
-                NightBrightness
-            );
-
-            if (NightTemperature > DayTemperature)
-                DayTemperature = NightTemperature;
-        }
-    }
-
     public double DayBrightness
     {
-        get => SettingsService.DayConfiguration.Brightness;
+        get => SettingsService.DayBrightness;
         set
         {
-            SettingsService.DayConfiguration = new ColorConfiguration(
-                DayTemperature,
-                value.Clamp(SettingsService.MinimumBrightness, SettingsService.MaximumBrightness)
+            SettingsService.DayBrightness = value.Clamp(
+                SettingsService.MinimumBrightness,
+                SettingsService.MaximumBrightness
             );
 
             if (DayBrightness < NightBrightness)
@@ -72,12 +28,12 @@ public class GeneralSettingsTabViewModel(
 
     public double NightBrightness
     {
-        get => SettingsService.NightConfiguration.Brightness;
+        get => SettingsService.NightBrightness;
         set
         {
-            SettingsService.NightConfiguration = new ColorConfiguration(
-                NightTemperature,
-                value.Clamp(SettingsService.MinimumBrightness, SettingsService.MaximumBrightness)
+            SettingsService.NightBrightness = value.Clamp(
+                SettingsService.MinimumBrightness,
+                SettingsService.MaximumBrightness
             );
 
             if (NightBrightness > DayBrightness)
@@ -85,18 +41,21 @@ public class GeneralSettingsTabViewModel(
         }
     }
 
-    public TimeSpan ConfigurationTransitionDuration
+    public double DaylightIntensity
     {
-        get => SettingsService.ConfigurationTransitionDuration;
-        set =>
-            SettingsService.ConfigurationTransitionDuration = TimeSpan.FromHours(
-                value.TotalHours.Clamp(0, 5)
-            );
+        get => SettingsService.DaylightIntensity;
+        set => SettingsService.DaylightIntensity = value.Clamp(0, 1);
     }
 
-    public double ConfigurationTransitionOffset
+    public double TwilightIntensity
     {
-        get => SettingsService.ConfigurationTransitionOffset;
-        set => SettingsService.ConfigurationTransitionOffset = value.Clamp(0, 1);
+        get => SettingsService.TwilightIntensity;
+        set => SettingsService.TwilightIntensity = value.Clamp(0, 1);
+    }
+
+    public double MoonlightIntensity
+    {
+        get => SettingsService.MoonlightIntensity;
+        set => SettingsService.MoonlightIntensity = value.Clamp(0, 1);
     }
 }

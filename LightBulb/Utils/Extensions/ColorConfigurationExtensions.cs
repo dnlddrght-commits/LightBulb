@@ -29,10 +29,16 @@ internal static class ColorConfigurationExtensions
                     ? brightnessMaxStep
                     : brightnessDelta / temperatureSteps;
 
+            // Temperature and brightness ease toward the target; the chromaticity (which
+            // moves negligibly per tick) simply follows the target so it isn't dropped.
             return new ColorConfiguration(
                 value.Temperature.StepTo(target.Temperature, temperatureAdjustedStep),
                 value.Brightness.StepTo(target.Brightness, brightnessAdjustedStep)
-            );
+            )
+            {
+                ChromaticityX = target.ChromaticityX,
+                ChromaticityY = target.ChromaticityY,
+            };
         }
     }
 }

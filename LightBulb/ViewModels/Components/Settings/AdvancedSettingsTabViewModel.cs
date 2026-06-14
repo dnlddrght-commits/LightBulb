@@ -43,12 +43,6 @@ public class AdvancedSettingsTabViewModel(
         set => SettingsService.IsAutoUpdateEnabled = value;
     }
 
-    public bool IsDefaultToDayConfigurationEnabled
-    {
-        get => SettingsService.IsDefaultToDayConfigurationEnabled;
-        set => SettingsService.IsDefaultToDayConfigurationEnabled = value;
-    }
-
     public bool IsConfigurationSmoothingEnabled
     {
         get => SettingsService.IsConfigurationSmoothingEnabled;

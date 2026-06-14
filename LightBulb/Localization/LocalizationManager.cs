@@ -132,6 +132,21 @@ public partial class LocalizationManager
     public string GammaSmoothingTooltip => Get();
     public string GammaPollingLabel => Get();
     public string GammaPollingTooltip => Get();
+    public string DaylightIntensityLabel => Get();
+    public string DaylightIntensityTooltip => Get();
+    public string TwilightIntensityLabel => Get();
+    public string TwilightIntensityTooltip => Get();
+    public string MoonlightIntensityLabel => Get();
+    public string MoonlightIntensityTooltip => Get();
+
+    // ---- Dashboard light bars ----
+
+    public string SunlightLabel => Get();
+    public string MoonlightLabel => Get();
+    public string SunElevationLabel => Get();
+    public string MoonElevationLabel => Get();
+    public string DawnLabel => Get();
+    public string DuskLabel => Get();
 
     // ---- General settings tab ----
 

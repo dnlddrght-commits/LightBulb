@@ -23,18 +23,6 @@ public class HotKeySettingsTabViewModel(
         set => SettingsService.ToggleWindowHotKey = value;
     }
 
-    public HotKey IncreaseTemperatureOffsetHotKey
-    {
-        get => SettingsService.IncreaseTemperatureOffsetHotKey;
-        set => SettingsService.IncreaseTemperatureOffsetHotKey = value;
-    }
-
-    public HotKey DecreaseTemperatureOffsetHotKey
-    {
-        get => SettingsService.DecreaseTemperatureOffsetHotKey;
-        set => SettingsService.DecreaseTemperatureOffsetHotKey = value;
-    }
-
     public HotKey IncreaseBrightnessOffsetHotKey
     {
         get => SettingsService.IncreaseBrightnessOffsetHotKey;

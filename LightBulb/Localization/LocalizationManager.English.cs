@@ -61,6 +61,22 @@ public partial class LocalizationManager
             [nameof(GammaPollingLabel)] = "Gamma polling",
             [nameof(GammaPollingTooltip)] =
                 "Force-refresh monitor gamma at regular intervals to prevent other programs from overriding it",
+            [nameof(DaylightIntensityLabel)] = "Daylight color intensity:",
+            [nameof(DaylightIntensityTooltip)] =
+                "How vivid the daytime color is on screen (sun above the horizon): 0% is neutral white, 100% is the full warm-to-cool daylight tint",
+            [nameof(TwilightIntensityLabel)] = "Twilight color intensity:",
+            [nameof(TwilightIntensityTooltip)] =
+                "How vivid the dusk/dawn colors are on screen (the twilight purples and oranges): 0% is neutral white, 100% is the full sky color. Lower it for a more readable, gently-tinted dusk",
+            [nameof(MoonlightIntensityLabel)] = "Moonlight color intensity:",
+            [nameof(MoonlightIntensityTooltip)] =
+                "How vivid the night tint is on screen (sun below the horizon): 0% is neutral white, 100% is the full warm amber moonlight. Warmer is gentler on melatonin; lower is easier to read against",
+            // Dashboard light bars
+            [nameof(SunlightLabel)] = "Sunlight",
+            [nameof(MoonlightLabel)] = "Moonlight",
+            [nameof(SunElevationLabel)] = "Sun elevation",
+            [nameof(MoonElevationLabel)] = "Moon elevation",
+            [nameof(DawnLabel)] = "Dawn",
+            [nameof(DuskLabel)] = "Dusk",
             // General settings tab
             [nameof(DayTemperatureLabel)] = "Day-time color temperature:",
             [nameof(DayTemperatureTooltip)] = "Color temperature during the day",
@@ -129,7 +145,7 @@ public partial class LocalizationManager
                 "Global hotkey to decrease the current brightness offset",
             [nameof(ResetOffsetLabel)] = "Reset offset",
             [nameof(ResetOffsetHotkeyTooltip)] =
-                "Global hotkey to reset the current temperature and brightness offsets",
+                "Global hotkey to reset the current brightness offset",
             // Application whitelist settings tab
             [nameof(AppWhitelistLabel)] = "Application whitelist",
             [nameof(RefreshAppsTooltip)] = "Refresh running applications",

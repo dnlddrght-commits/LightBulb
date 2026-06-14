@@ -64,16 +64,6 @@
             <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsAutoUpdateEnabled}" />
         </Grid>
 
-        <!--  Default to day time  -->
-        <Grid ColumnDefinitions="*,Auto" ToolTip.Tip="{Binding LocalizationManager.DefaultToDayConfigTooltip}">
-            <TextBlock
-                Grid.Column="0"
-                VerticalAlignment="Center"
-                Text="{Binding LocalizationManager.DefaultToDayConfigLabel}"
-                TextTrimming="CharacterEllipsis" />
-            <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsDefaultToDayConfigurationEnabled}" />
-        </Grid>
-
         <!--  Pause when full screen  -->
         <Grid ColumnDefinitions="*,Auto" ToolTip.Tip="{Binding LocalizationManager.PauseWhenFullscreenTooltip}">
             <TextBlock

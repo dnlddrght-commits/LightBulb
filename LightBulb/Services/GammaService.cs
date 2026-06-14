@@ -104,8 +104,17 @@ public partial class GammaService : IDisposable
         if (_lastConfiguration is not { } lastConfiguration)
             return true;
 
+        // During twilight the temperature stays roughly constant while the chromaticity
+        // shifts, so the color has to be compared explicitly as well.
+        var chromaticityChanged =
+            Math.Abs((configuration.ChromaticityX ?? 0) - (lastConfiguration.ChromaticityX ?? 0))
+                > 0.001
+            || Math.Abs((configuration.ChromaticityY ?? 0) - (lastConfiguration.ChromaticityY ?? 0))
+                > 0.001;
+
         return Math.Abs(configuration.Temperature - lastConfiguration.Temperature) > 15
-            || Math.Abs(configuration.Brightness - lastConfiguration.Brightness) > 0.01;
+            || Math.Abs(configuration.Brightness - lastConfiguration.Brightness) > 0.01
+            || chromaticityChanged;
     }
 
     public void InvalidateGamma()
@@ -137,12 +146,26 @@ public partial class GammaService : IDisposable
 
         _isUpdatingGamma = true;
 
+        // When an explicit chromaticity is provided (sun-rhythm), render it directly;
+        // otherwise derive the color from the temperature as usual.
+        double red,
+            green,
+            blue;
+        if (configuration is { ChromaticityX: { } x, ChromaticityY: { } y })
+            (red, green, blue) = CieColor.XyToRgb(x, y);
+        else
+            (red, green, blue) = (
+                GetRed(configuration),
+                GetGreen(configuration),
+                GetBlue(configuration)
+            );
+
         foreach (var deviceContext in _deviceContexts)
         {
             deviceContext.SetGamma(
-                GetRed(configuration) * configuration.Brightness,
-                GetGreen(configuration) * configuration.Brightness,
-                GetBlue(configuration) * configuration.Brightness
+                red * configuration.Brightness,
+                green * configuration.Brightness,
+                blue * configuration.Brightness
             );
         }
 
